@@ -2,12 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.0.12] - 2026-12-09
 
 ### Changed
 - Hard's first decision of a session no longer pauses about 2.5 s on a
   Kobo Aura: the table it builds is computed in about 1 s, with exactly the
   same values (same play).
+- Picks up game-common 1.22.1: the category table knows the games released
+  on 2026-11-30.
 
 ## [1.0.11] - 2026-11-30
 
