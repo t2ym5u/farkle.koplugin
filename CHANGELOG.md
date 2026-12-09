@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Hard's first decision of a session no longer pauses about 2.5 s on a
+  Kobo Aura: the table it builds is computed in about 1 s, with exactly the
+  same values (same play).
+
 ## [1.0.11] - 2026-11-30
 
 ### Changed

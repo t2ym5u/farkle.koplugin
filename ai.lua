@@ -105,25 +105,50 @@ end
 function AI.buildTable(Board)
     if V then return end
     local outcomes = build_outcomes(Board)
-    V, R = {}, {}
+    -- Built once, on Hard's first decision, so it must stay well under the
+    -- Aura's patience (the spec bounds it). The inner loop is flattened:
+    -- each scoring option becomes a row offset and a dice count, read
+    -- straight from V; farkle outcomes add nothing and are skipped.
     local top = math.floor(T_CAP / STEP) + 1
-    for ti = top, 1, -1 do
-        local t = (ti - 1) * STEP
-        V[ti], R[ti] = {}, {}
-        for n = 1, 6 do
-            local e = 0
-            for _, o in ipairs(outcomes[n]) do
-                local best = 0                      -- farkle
-                for _, opt in ipairs(o.opts) do
+    local flat = {}
+    for n = 1, 6 do
+        local ps, ds, ls, cnt = {}, {}, {}, {}
+        for _, o in ipairs(outcomes[n]) do
+            if #o.opts > 0 then
+                local i = #ps + 1
+                ps[i], ds[i], ls[i], cnt[i] = o.p, {}, {}, #o.opts
+                for j, opt in ipairs(o.opts) do
                     local left = n - opt.k
                     if left == 0 then left = 6 end  -- hot dice
-                    local v = value(t + opt.s, left)
+                    ds[i][j] = opt.s / STEP
+                    ls[i][j] = left
+                end
+            end
+        end
+        flat[n] = { ps = ps, ds = ds, ls = ls, cnt = cnt, m = #ps }
+    end
+    V, R = {}, {}
+    for ti = top, 1, -1 do
+        local t = (ti - 1) * STEP
+        local Vt, Rt = {}, {}
+        V[ti], R[ti] = Vt, Rt
+        for n = 1, 6 do
+            local f = flat[n]
+            local ps, ds, ls, cnt = f.ps, f.ds, f.ls, f.cnt
+            local e = 0
+            for i = 1, f.m do
+                local best = 0
+                local d, l = ds[i], ls[i]
+                for j = 1, cnt[i] do
+                    local tj = ti + d[j]
+                    local v
+                    if tj > top then v = (tj - 1) * STEP else v = V[tj][l[j]] end
                     if v > best then best = v end
                 end
-                e = e + o.p * best
+                e = e + ps[i] * best
             end
-            R[ti][n] = e
-            V[ti][n] = math.max(t, e)
+            Rt[n] = e
+            Vt[n] = (t > e) and t or e
         end
     end
 end
